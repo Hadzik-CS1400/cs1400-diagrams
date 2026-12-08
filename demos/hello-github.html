@@ -76,7 +76,7 @@
              margin-bottom:22px; }
   .side.pc::after {                       /* the base/keyboard deck */
     content:""; position:absolute; left:50%; bottom:-22px;
-    width:132%; height:19px; transform:translateX(-50%);
+    width:117%; height:19px; transform:translateX(-50%);
     background:linear-gradient(#cfd6e0,#aab3c0);
     border-radius:0 0 7px 7px;
     clip-path:polygon(3% 0, 97% 0, 100% 100%, 0 100%);
@@ -150,8 +150,19 @@
   /* The command sits in a terminal, because that is where it is typed.
      Catppuccin Mocha -- the same palette as the git diagrams, so a terminal
      in a picture and a terminal here are recognisably the same object. */
-  .term { background:#1e1e2e; border-radius:9px; overflow:hidden;
-          margin-top:1.15rem; }
+  /* The same step done two ways, side by side. The pair at the TOP of the
+     page means two PLACES; this pair means two TOOLS, so it carries its own
+     heading and each half wears its own app's colours -- Catppuccin for the
+     terminal, VS Code's actual greys for VS Code. */
+  .ways-h { margin:1.3rem 0 .5rem; font-size:1.02rem; letter-spacing:.07em;
+            text-transform:uppercase; color:#5a6472; }
+  .ways { display:grid; grid-template-columns:1fr 1fr; gap:1rem;
+          align-items:stretch; }
+  @media (max-width:860px) { .ways { grid-template-columns:1fr; } }
+  .term, .vsc { border-radius:9px; overflow:hidden; display:flex;
+                flex-direction:column; }
+  .term { background:#1e1e2e; }
+  .vsc  { background:#1f1f1f; }
   .termbar { background:#181825; color:#9399b2; font-family:var(--mono);
              font-size:.95rem; letter-spacing:.11em; padding:.45rem 1rem; }
   .termbody { font-family:var(--mono); font-size:1.28rem; color:#cdd6f4;
@@ -160,6 +171,11 @@
      you do in a browser. Those get no prompt and go dim, so nobody types a
      stage direction into a shell and waits for it to work. */
   .termbody .prompt { color:#a6e3a1; margin-right:.55rem; }
+  .vscbar { background:#2d2d2d; color:#9d9d9d; font-family:var(--mono);
+            font-size:.95rem; letter-spacing:.11em; padding:.45rem 1rem; }
+  .vscbody { color:#cccccc; font-size:1.12rem; line-height:1.45;
+             padding:.85rem 1rem; flex:1; }
+  .vscbody b { color:#4daafc; font-weight:600; }
   .termbody.aside { color:#9399b2; font-style:italic; }
   .say p { margin:0; font-size:1.22rem; }
   .say .gotcha { margin-top:.6rem; font-size:1.12rem; color:var(--warm); }
@@ -199,10 +215,17 @@
     </section>
   </div>
 
-  <div class="term">
-    <div class="termbar">TERMINAL</div>
-    <div class="termbody" id="termbody"><span class="prompt" id="prompt"
-      >$</span><span id="cmd"></span></div>
+  <p class="ways-h">Two ways to do this step</p>
+  <div class="ways">
+    <div class="term">
+      <div class="termbar">TERMINAL</div>
+      <div class="termbody" id="termbody"><span class="prompt" id="prompt"
+        >$</span><span id="cmd"></span></div>
+    </div>
+    <div class="vsc">
+      <div class="vscbar">VS CODE</div>
+      <div class="vscbody" id="vscode"></div>
+    </div>
   </div>
 
   <div class="say">
@@ -219,6 +242,9 @@
 var STEPS = [
   {
     cmd: "(nothing yet)",
+    vscode: "Nothing to click yet. VS Code cannot see a repository it has " +
+            "not cloned — the Source Control tab will just offer to make a " +
+            "brand new one, which is not what you want.",
     says: "The course tool made your repository ON GITHUB. It is not on your " +
           "computer yet, and nothing you do in VS Code can reach it until it is.",
     gotcha: "\u201cMy repo doesn\u2019t exist!\u201d is almost always an " +
@@ -231,6 +257,9 @@ var STEPS = [
   },
   {
     cmd: "git clone <URL>",
+    vscode: "Source Control tab (<b>Ctrl+Shift+G</b>) &rsaquo; <b>Clone " +
+            "Repository</b>, paste the URL, then pick a folder to put it " +
+            "in.",
     says: "Clone downloads a copy. Now the same two files exist in two " +
           "places, and both copies know about the same single commit.",
     gotcha: "",
@@ -243,6 +272,9 @@ var STEPS = [
   },
   {
     cmd: "(you type in VS Code)",
+    vscode: "This step <i>is</i> the VS Code one: open <b>about-me.md</b>, " +
+            "type, and save with <b>Ctrl+S</b>. Nothing is sent anywhere " +
+            "yet.",
     says: "You edit about-me.md and save it. The file on your computer has " +
           "changed \u2014 and that is ALL that has happened.",
     gotcha: "Saving is not committing. Git can see the file is different, " +
@@ -255,9 +287,14 @@ var STEPS = [
   },
   {
     cmd: "git add about-me.md",
+    vscode: "Source Control &rsaquo; hover the file under <b>Changes</b> " +
+            "&rsaquo; click the <b>+</b>. It moves up to <b>Staged " +
+            "Changes</b>.",
     says: "Add marks the file to go in the next commit. Still nothing is " +
           "recorded, and GitHub still has no idea.",
-    gotcha: "In VS Code this is the + next to the file in Source Control.",
+    gotcha: "Add stages the file AS IT IS NOW. Keep typing after you " +
+            "add, and those newer edits are NOT staged — you have " +
+            "to add again.",
     pc: { where: "1 file staged", files: ["README.md", "about-me.md:staged"],
           dots: [{ msg: "Initial commit" }] },
     gh: { where: "unchanged", files: ["README.md", "about-me.md"],
@@ -266,6 +303,8 @@ var STEPS = [
   },
   {
     cmd: "git commit -m \"Add my about-me\"",
+    vscode: "Type the message in the box at the top of Source Control, then " +
+            "click the <b>✓ Commit</b> tick.",
     says: "Commit records a snapshot \u2014 a new dot on the line. Look at " +
           "the two sides: your copy has two dots now and GitHub still has one.",
     gotcha: "This is the step people think has published their work. It has not.",
@@ -279,6 +318,8 @@ var STEPS = [
   },
   {
     cmd: "git push",
+    vscode: "Click <b>Sync Changes</b>, or the <b>⋯</b> menu &rsaquo; " +
+            "<b>Push</b>. Nothing left your computer until you do.",
     says: "Push sends your new commits up. GitHub catches up, and the two " +
           "lines match again.",
     gotcha: "",
@@ -291,6 +332,8 @@ var STEPS = [
   },
   {
     cmd: "(refresh github.com)",
+    vscode: "Not a VS Code step at all — this one happens in your browser. " +
+            "Checking on github.com is the only way to see what I will see.",
     says: "Open your repository in a browser and read your own words back. " +
           "If they are there, your work reached me.",
     gotcha: "If the page still shows the starter text, you missed the push.",
@@ -302,6 +345,9 @@ var STEPS = [
   },
   {
     cmd: "python -m pytest",
+    vscode: "Open the built-in terminal with <b>Ctrl+`</b> and run it " +
+            "there, or use the <b>Testing</b> tab (the flask icon) in the " +
+            "left bar.",
     says: "The checks run against the file on YOUR computer. Screenshot the " +
           "score and submit that in Canvas.",
     gotcha: "Passing locally but forgetting to push means I cannot see it. " +
@@ -361,6 +407,9 @@ function draw() {
   document.getElementById("prompt").style.display = aside ? "none" : "";
   document.getElementById("termbody").className =
     aside ? "termbody aside" : "termbody";
+  // innerHTML, not textContent: these carry <b> for the UI labels a student
+  // is hunting for on screen. The strings are ours, not input.
+  document.getElementById("vscode").innerHTML = s.vscode;
   document.getElementById("says").textContent = s.says;
   document.getElementById("gotcha").textContent = s.gotcha;
   document.getElementById("count").textContent =
