@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 1400 &middot; Clone, Commit, Push &mdash; one step at a time</title>
+<!--
+  Clone / edit / add / commit / push, as eight steps over two copies.
+
+  Modelled on CS 1410's "Branches & Pull Requests" stepper
+  (module2-functions-debugging/.../images/stepper.html), whose first tab makes
+  the same point: a commit is a dot on YOUR copy and GitHub does not know
+  about it until you push. Branches and pull requests are deliberately left
+  out -- those are CS 1410 material (their ADR 0001), and CS 1400 students
+  commit straight to main all semester.
+
+  It starts one step earlier than CS 1410's does. Theirs opens with the repo
+  already on the laptop; CT00 students start with a repo that exists only on
+  GitHub, and "my repo doesn't exist" -- an unaccepted invitation, nothing
+  cloned yet -- is the single most common way the first session goes wrong.
+
+  SINGLE FILE on purpose. This lives in three places: the student's repo, the
+  public mirror on GitHub Pages that Canvas frames, and a local server. A
+  linked stylesheet would have to resolve in all three.
+-->
+<style>
+  :root {
+    --ink:#1b1f26; --dim:#5b6472; --faint:#8b94a3;
+    --line:#d7dce4; --paper:#ffffff; --wash:#f5f7fa;
+    --pc:#0a7040; --pc-wash:#eaf5ef;
+    --gh:#1f6feb; --gh-wash:#eaf1fd;
+    --warm:#b4530a; --warm-wash:#fdf2e7;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--wash); color:var(--ink);
+         font-family:var(--sans); line-height:1.5; }
+  .wrap { max-width:980px; margin:0 auto; padding:1.25rem 1rem 2.5rem; }
+  h1 { font-size:clamp(1.1rem,3vw,1.45rem); margin:0 0 .25rem; }
+  .sub { color:var(--dim); margin:0 0 1rem; font-size:.95rem; }
+
+  .bar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+         background:var(--paper); border:1px solid var(--line);
+         border-radius:8px; padding:.6rem .75rem; margin-bottom:1rem; }
+  button { font:inherit; font-size:.9rem; border:1px solid var(--line);
+           background:var(--paper); color:var(--ink); border-radius:6px;
+           padding:.4rem .9rem; cursor:pointer; }
+  button:hover:not(:disabled) { background:var(--wash); }
+  button:disabled { color:var(--faint); cursor:default; }
+  button.primary { background:var(--pc); border-color:var(--pc); color:#fff; }
+  button.primary:hover { background:#085c34; }
+  .count { font-family:var(--mono); font-size:.85rem; color:var(--dim);
+           margin-left:auto; }
+
+  .stage { display:grid; grid-template-columns:1fr auto 1fr; gap:.75rem;
+           align-items:stretch; }
+  @media (max-width:760px) { .stage { grid-template-columns:1fr; } }
+
+  .side { background:var(--paper); border:1px solid var(--line);
+          border-radius:8px; padding:.75rem .85rem; }
+  .side.pc { border-top:3px solid var(--pc); }
+  .side.gh { border-top:3px solid var(--gh); }
+  .side h2 { font-size:.78rem; letter-spacing:.09em; text-transform:uppercase;
+             margin:0 0 .1rem; }
+  .side.pc h2 { color:var(--pc); }
+  .side.gh h2 { color:var(--gh); }
+  .side .where { font-size:.78rem; color:var(--faint); margin:0 0 .6rem; }
+
+  .empty { font-size:.85rem; color:var(--faint); font-style:italic;
+           padding:.9rem 0; }
+
+  .files { font-family:var(--mono); font-size:.82rem; margin:0 0 .7rem;
+           padding:0; list-style:none; }
+  .files li { padding:.12rem 0; color:var(--dim); }
+  .files li.changed { color:var(--warm); font-weight:600; }
+  .files li .tag { font-family:var(--sans); font-size:.7rem;
+                   margin-left:.4rem; padding:.03rem .32rem; border-radius:3px;
+                   background:var(--warm-wash); color:var(--warm);
+                   border:1px solid #f0d6b8; }
+  .files li .tag.staged { background:#eaf5ef; color:var(--pc);
+                          border-color:#bfe0cd; }
+
+  .dots { display:flex; flex-direction:column; gap:.3rem; margin:0; padding:0;
+          list-style:none; }
+  .dot { display:flex; align-items:center; gap:.5rem; font-size:.82rem; }
+  .dot .bead { width:11px; height:11px; border-radius:50%;
+               background:var(--faint); flex:none; }
+  .side.pc .dot .bead { background:var(--pc); }
+  .side.gh .dot .bead { background:var(--gh); }
+  .dot.fresh .bead { box-shadow:0 0 0 4px rgba(180,83,10,.22); }
+  .dot .msg { font-family:var(--mono); color:var(--dim); }
+  .dot.fresh .msg { color:var(--warm); font-weight:600; }
+
+  .mid { display:flex; flex-direction:column; align-items:center;
+         justify-content:center; min-width:112px; gap:.3rem; }
+  .arrow { font-family:var(--mono); font-size:.78rem; text-align:center;
+           padding:.3rem .5rem; border-radius:6px; width:100%;
+           background:var(--wash); color:var(--faint);
+           border:1px dashed var(--line); }
+  .arrow.live { background:var(--pc-wash); color:var(--pc);
+                border:1px solid var(--pc); font-weight:600; }
+  .arrow.live.togh { background:var(--gh-wash); color:var(--gh);
+                     border-color:var(--gh); }
+
+  .say { background:var(--paper); border:1px solid var(--line);
+         border-left:4px solid var(--warm); border-radius:8px;
+         padding:.7rem .85rem; margin-top:1rem; }
+  .say .cmd { font-family:var(--mono); font-size:.86rem; color:var(--ink);
+              background:var(--wash); border:1px solid var(--line);
+              border-radius:5px; padding:.3rem .5rem; display:inline-block;
+              margin-bottom:.4rem; }
+  .say p { margin:0; font-size:.93rem; }
+  .say .gotcha { margin-top:.5rem; font-size:.88rem; color:var(--warm); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Clone, Commit, Push &mdash; one step at a time</h1>
+  <p class="sub">
+    Two copies of the same repository: one on GitHub, one on your computer.
+    Watch which one changes at each step &mdash; that is the whole lesson.
+  </p>
+
+  <div class="bar">
+    <button id="back">&larr; Back</button>
+    <button id="next" class="primary">Next &rarr;</button>
+    <button id="reset">Start over</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="stage">
+    <section class="side pc">
+      <h2>Your computer</h2>
+      <p class="where" id="pcwhere"></p>
+      <div id="pcbody"></div>
+    </section>
+
+    <div class="mid">
+      <div class="arrow" id="arrow">&nbsp;</div>
+    </div>
+
+    <section class="side gh">
+      <h2>GitHub</h2>
+      <p class="where" id="ghwhere"></p>
+      <div id="ghbody"></div>
+    </section>
+  </div>
+
+  <div class="say">
+    <span class="cmd" id="cmd"></span>
+    <p id="says"></p>
+    <p class="gotcha" id="gotcha"></p>
+  </div>
+
+</div>
+
+<script>
+/* The eight steps. Each one is the WHOLE state, not a delta -- stepping
+   backwards then forwards has to land on exactly the same picture, and
+   replaying deltas is how that quietly stops being true. */
+var STEPS = [
+  {
+    cmd: "(nothing yet)",
+    says: "The course tool made your repository ON GITHUB. It is not on your " +
+          "computer yet, and nothing you do in VS Code can reach it until it is.",
+    gotcha: "\u201cMy repo doesn\u2019t exist!\u201d is almost always an " +
+            "invitation you have not accepted. The repo is there; you just " +
+            "cannot see it yet.",
+    pc: { where: "nothing here yet", files: [], dots: [] },
+    gh: { where: "ct00-hello-github-you", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }] },
+    arrow: ""
+  },
+  {
+    cmd: "git clone <URL>",
+    says: "Clone downloads a copy. Now the same two files exist in two " +
+          "places, and both copies know about the same single commit.",
+    gotcha: "",
+    pc: { where: "C:\\CS1400\\ct00-hello-github-you",
+          files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }] },
+    gh: { where: "ct00-hello-github-you", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }] },
+    arrow: "clone \u2190"
+  },
+  {
+    cmd: "(you type in VS Code)",
+    says: "You edit about-me.md and save it. The file on your computer has " +
+          "changed \u2014 and that is ALL that has happened.",
+    gotcha: "Saving is not committing. Git can see the file is different, " +
+            "but it has not recorded anything yet.",
+    pc: { where: "1 file changed", files: ["README.md", "about-me.md:changed"],
+          dots: [{ msg: "Initial commit" }] },
+    gh: { where: "unchanged", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }] },
+    arrow: ""
+  },
+  {
+    cmd: "git add about-me.md",
+    says: "Add marks the file to go in the next commit. Still nothing is " +
+          "recorded, and GitHub still has no idea.",
+    gotcha: "In VS Code this is the + next to the file in Source Control.",
+    pc: { where: "1 file staged", files: ["README.md", "about-me.md:staged"],
+          dots: [{ msg: "Initial commit" }] },
+    gh: { where: "unchanged", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }] },
+    arrow: ""
+  },
+  {
+    cmd: "git commit -m \"Add my about-me\"",
+    says: "Commit records a snapshot \u2014 a new dot on the line. Look at " +
+          "the two sides: your copy has two dots now and GitHub still has one.",
+    gotcha: "This is the step people think has published their work. It has not.",
+    pc: { where: "1 commit ahead of GitHub",
+          files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" },
+                 { msg: "Add my about-me", fresh: true }] },
+    gh: { where: "still one commit", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }] },
+    arrow: ""
+  },
+  {
+    cmd: "git push",
+    says: "Push sends your new commits up. GitHub catches up, and the two " +
+          "lines match again.",
+    gotcha: "",
+    pc: { where: "in sync", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }, { msg: "Add my about-me" }] },
+    gh: { where: "in sync", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" },
+                 { msg: "Add my about-me", fresh: true }] },
+    arrow: "push \u2192"
+  },
+  {
+    cmd: "(refresh github.com)",
+    says: "Open your repository in a browser and read your own words back. " +
+          "If they are there, your work reached me.",
+    gotcha: "If the page still shows the starter text, you missed the push.",
+    pc: { where: "in sync", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }, { msg: "Add my about-me" }] },
+    gh: { where: "your text is here", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }, { msg: "Add my about-me" }] },
+    arrow: ""
+  },
+  {
+    cmd: "python -m pytest",
+    says: "The checks run against the file on YOUR computer. Screenshot the " +
+          "score and submit that in Canvas.",
+    gotcha: "Passing locally but forgetting to push means I cannot see it. " +
+            "Do both.",
+    pc: { where: "tests pass", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }, { msg: "Add my about-me" }] },
+    gh: { where: "in sync", files: ["README.md", "about-me.md"],
+          dots: [{ msg: "Initial commit" }, { msg: "Add my about-me" }] },
+    arrow: ""
+  }
+];
+
+var at = 0;
+
+function fileList(files) {
+  if (!files.length) { return '<p class="empty">no files here yet</p>'; }
+  var out = '<ul class="files">';
+  for (var i = 0; i < files.length; i++) {
+    var parts = files[i].split(":");
+    var name = parts[0], state = parts[1] || "";
+    var tag = "";
+    if (state === "changed") { tag = ' <span class="tag">changed</span>'; }
+    if (state === "staged") { tag = ' <span class="tag staged">staged</span>'; }
+    out += '<li class="' + (state ? "changed" : "") + '">' + name + tag + '</li>';
+  }
+  return out + "</ul>";
+}
+
+function dotList(dots) {
+  if (!dots.length) { return ""; }
+  var out = '<ul class="dots">';
+  for (var i = 0; i < dots.length; i++) {
+    out += '<li class="dot' + (dots[i].fresh ? " fresh" : "") + '">' +
+           '<span class="bead"></span><span class="msg">' +
+           dots[i].msg + "</span></li>";
+  }
+  return out + "</ul>";
+}
+
+function draw() {
+  var s = STEPS[at];
+  document.getElementById("pcwhere").textContent = s.pc.where;
+  document.getElementById("ghwhere").textContent = s.gh.where;
+  document.getElementById("pcbody").innerHTML =
+    fileList(s.pc.files) + dotList(s.pc.dots);
+  document.getElementById("ghbody").innerHTML =
+    fileList(s.gh.files) + dotList(s.gh.dots);
+
+  var arrow = document.getElementById("arrow");
+  arrow.className = "arrow" + (s.arrow ? " live" : "") +
+                    (s.arrow.indexOf("push") === 0 ? " togh" : "");
+  arrow.innerHTML = s.arrow || "&nbsp;";
+
+  document.getElementById("cmd").textContent = s.cmd;
+  document.getElementById("says").textContent = s.says;
+  document.getElementById("gotcha").textContent = s.gotcha;
+  document.getElementById("count").textContent =
+    "step " + (at + 1) + " of " + STEPS.length;
+  document.getElementById("back").disabled = at === 0;
+  document.getElementById("next").disabled = at === STEPS.length - 1;
+}
+
+document.getElementById("next").addEventListener("click", function () {
+  if (at < STEPS.length - 1) { at++; draw(); }
+});
+document.getElementById("back").addEventListener("click", function () {
+  if (at > 0) { at--; draw(); }
+});
+document.getElementById("reset").addEventListener("click", function () {
+  at = 0; draw();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "ArrowRight") { document.getElementById("next").click(); }
+  if (e.key === "ArrowLeft") { document.getElementById("back").click(); }
+});
+
+/* Exposed so Scripts/test_stepper_github.js can check the step data without
+   a browser -- the course's other steppers are verified the same way. */
+if (typeof module !== "undefined" && module.exports) { module.exports = { STEPS: STEPS }; }
+
+draw();
+</script>
+</body>
+</html>
