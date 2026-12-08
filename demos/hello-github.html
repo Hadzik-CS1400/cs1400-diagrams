@@ -24,6 +24,10 @@
   linked stylesheet would have to resolve in all three.
 -->
 <style>
+  /* Sized for a projector: body text is ~1.2rem rather than the ~0.9rem
+     a laptop would want, and the container is wider to match. One knob
+     for the whole thing is the root font-size below. */
+  html { font-size:17px; }
   :root {
     --ink:#1b1f26; --dim:#5b6472; --faint:#8b94a3;
     --line:#d7dce4; --paper:#ffffff; --wash:#f5f7fa;
@@ -36,21 +40,21 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--wash); color:var(--ink);
          font-family:var(--sans); line-height:1.5; }
-  .wrap { max-width:980px; margin:0 auto; padding:1.25rem 1rem 2.5rem; }
-  h1 { font-size:clamp(1.1rem,3vw,1.45rem); margin:0 0 .25rem; }
-  .sub { color:var(--dim); margin:0 0 1rem; font-size:.95rem; }
+  .wrap { max-width:1240px; margin:0 auto; padding:1.5rem 1.25rem 3rem; }
+  h1 { font-size:clamp(1.6rem,3.4vw,2.2rem); margin:0 0 .35rem; }
+  .sub { color:var(--dim); margin:0 0 1.15rem; font-size:1.2rem; }
 
   .bar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
          background:var(--paper); border:1px solid var(--line);
          border-radius:8px; padding:.6rem .75rem; margin-bottom:1rem; }
-  button { font:inherit; font-size:.9rem; border:1px solid var(--line);
+  button { font:inherit; font-size:1.15rem; border:1px solid var(--line);
            background:var(--paper); color:var(--ink); border-radius:6px;
-           padding:.4rem .9rem; cursor:pointer; }
+           padding:.55rem 1.15rem; cursor:pointer; }
   button:hover:not(:disabled) { background:var(--wash); }
   button:disabled { color:var(--faint); cursor:default; }
   button.primary { background:var(--pc); border-color:var(--pc); color:#fff; }
   button.primary:hover { background:#085c34; }
-  .count { font-family:var(--mono); font-size:.85rem; color:var(--dim);
+  .count { font-family:var(--mono); font-size:1.1rem; color:var(--dim);
            margin-left:auto; }
 
   .stage { display:grid; grid-template-columns:1fr auto 1fr; gap:.75rem;
@@ -58,24 +62,24 @@
   @media (max-width:760px) { .stage { grid-template-columns:1fr; } }
 
   .side { background:var(--paper); border:1px solid var(--line);
-          border-radius:8px; padding:.75rem .85rem; }
+          border-radius:8px; padding:1rem 1.1rem; }
   .side.pc { border-top:3px solid var(--pc); }
   .side.gh { border-top:3px solid var(--gh); }
-  .side h2 { font-size:.78rem; letter-spacing:.09em; text-transform:uppercase;
+  .side h2 { font-size:1rem; letter-spacing:.09em; text-transform:uppercase;
              margin:0 0 .1rem; }
   .side.pc h2 { color:var(--pc); }
   .side.gh h2 { color:var(--gh); }
-  .side .where { font-size:.78rem; color:var(--faint); margin:0 0 .6rem; }
+  .side .where { font-size:1.02rem; color:var(--faint); margin:0 0 .75rem; }
 
-  .empty { font-size:.85rem; color:var(--faint); font-style:italic;
+  .empty { font-size:1.1rem; color:var(--faint); font-style:italic;
            padding:.9rem 0; }
 
-  .files { font-family:var(--mono); font-size:.82rem; margin:0 0 .7rem;
+  .files { font-family:var(--mono); font-size:1.12rem; margin:0 0 .85rem;
            padding:0; list-style:none; }
-  .files li { padding:.12rem 0; color:var(--dim); }
+  .files li { padding:.2rem 0; color:var(--dim); }
   .files li.changed { color:var(--warm); font-weight:600; }
-  .files li .tag { font-family:var(--sans); font-size:.7rem;
-                   margin-left:.4rem; padding:.03rem .32rem; border-radius:3px;
+  .files li .tag { font-family:var(--sans); font-size:.92rem;
+                   margin-left:.45rem; padding:.08rem .4rem; border-radius:3px;
                    background:var(--warm-wash); color:var(--warm);
                    border:1px solid #f0d6b8; }
   .files li .tag.staged { background:#eaf5ef; color:var(--pc);
@@ -83,8 +87,8 @@
 
   .dots { display:flex; flex-direction:column; gap:.3rem; margin:0; padding:0;
           list-style:none; }
-  .dot { display:flex; align-items:center; gap:.5rem; font-size:.82rem; }
-  .dot .bead { width:11px; height:11px; border-radius:50%;
+  .dot { display:flex; align-items:center; gap:.6rem; font-size:1.12rem; }
+  .dot .bead { width:15px; height:15px; border-radius:50%;
                background:var(--faint); flex:none; }
   .side.pc .dot .bead { background:var(--pc); }
   .side.gh .dot .bead { background:var(--gh); }
@@ -93,9 +97,9 @@
   .dot.fresh .msg { color:var(--warm); font-weight:600; }
 
   .mid { display:flex; flex-direction:column; align-items:center;
-         justify-content:center; min-width:112px; gap:.3rem; }
-  .arrow { font-family:var(--mono); font-size:.78rem; text-align:center;
-           padding:.3rem .5rem; border-radius:6px; width:100%;
+         justify-content:center; min-width:140px; gap:.3rem; }
+  .arrow { font-family:var(--mono); font-size:1.05rem; text-align:center;
+           padding:.45rem .6rem; border-radius:6px; width:100%;
            background:var(--wash); color:var(--faint);
            border:1px dashed var(--line); }
   .arrow.live { background:var(--pc-wash); color:var(--pc);
@@ -104,14 +108,14 @@
                      border-color:var(--gh); }
 
   .say { background:var(--paper); border:1px solid var(--line);
-         border-left:4px solid var(--warm); border-radius:8px;
-         padding:.7rem .85rem; margin-top:1rem; }
-  .say .cmd { font-family:var(--mono); font-size:.86rem; color:var(--ink);
+         border-left:5px solid var(--warm); border-radius:8px;
+         padding:1rem 1.15rem; margin-top:1.15rem; }
+  .say .cmd { font-family:var(--mono); font-size:1.15rem; color:var(--ink);
               background:var(--wash); border:1px solid var(--line);
-              border-radius:5px; padding:.3rem .5rem; display:inline-block;
-              margin-bottom:.4rem; }
-  .say p { margin:0; font-size:.93rem; }
-  .say .gotcha { margin-top:.5rem; font-size:.88rem; color:var(--warm); }
+              border-radius:5px; padding:.4rem .65rem; display:inline-block;
+              margin-bottom:.55rem; }
+  .say p { margin:0; font-size:1.22rem; }
+  .say .gotcha { margin-top:.6rem; font-size:1.12rem; color:var(--warm); }
 </style>
 </head>
 <body>
