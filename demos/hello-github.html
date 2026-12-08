@@ -144,13 +144,23 @@
   .arrow.live.togh { background:var(--gh-wash); color:var(--gh);
                      border-color:var(--gh); }
 
-  .say { background:var(--paper); border:1px solid var(--line);
+  .say { background:var(--paper); margin-top:.9rem; border:1px solid var(--line);
          border-left:5px solid var(--warm); border-radius:8px;
-         padding:1rem 1.15rem; margin-top:1.15rem; }
-  .say .cmd { font-family:var(--mono); font-size:1.15rem; color:var(--ink);
-              background:var(--wash); border:1px solid var(--line);
-              border-radius:5px; padding:.4rem .65rem; display:inline-block;
-              margin-bottom:.55rem; }
+         padding:1rem 1.15rem; }
+  /* The command sits in a terminal, because that is where it is typed.
+     Catppuccin Mocha -- the same palette as the git diagrams, so a terminal
+     in a picture and a terminal here are recognisably the same object. */
+  .term { background:#1e1e2e; border-radius:9px; overflow:hidden;
+          margin-top:1.15rem; }
+  .termbar { background:#181825; color:#9399b2; font-family:var(--mono);
+             font-size:.95rem; letter-spacing:.11em; padding:.45rem 1rem; }
+  .termbody { font-family:var(--mono); font-size:1.28rem; color:#cdd6f4;
+              padding:.85rem 1rem; white-space:pre-wrap; }
+  /* Half these steps are not commands -- "(refresh github.com)" is a thing
+     you do in a browser. Those get no prompt and go dim, so nobody types a
+     stage direction into a shell and waits for it to work. */
+  .termbody .prompt { color:#a6e3a1; margin-right:.55rem; }
+  .termbody.aside { color:#9399b2; font-style:italic; }
   .say p { margin:0; font-size:1.22rem; }
   .say .gotcha { margin-top:.6rem; font-size:1.12rem; color:var(--warm); }
 </style>
@@ -189,8 +199,13 @@
     </section>
   </div>
 
+  <div class="term">
+    <div class="termbar">TERMINAL</div>
+    <div class="termbody" id="termbody"><span class="prompt" id="prompt"
+      >$</span><span id="cmd"></span></div>
+  </div>
+
   <div class="say">
-    <span class="cmd" id="cmd"></span>
     <p id="says"></p>
     <p class="gotcha" id="gotcha"></p>
   </div>
@@ -340,7 +355,12 @@ function draw() {
                     (s.arrow.indexOf("push") === 0 ? " togh" : "");
   arrow.innerHTML = s.arrow || "&nbsp;";
 
+  // A parenthesised cmd is a stage direction, not something to type.
+  var aside = s.cmd.charAt(0) === "(";
   document.getElementById("cmd").textContent = s.cmd;
+  document.getElementById("prompt").style.display = aside ? "none" : "";
+  document.getElementById("termbody").className =
+    aside ? "termbody aside" : "termbody";
   document.getElementById("says").textContent = s.says;
   document.getElementById("gotcha").textContent = s.gotcha;
   document.getElementById("count").textContent =
