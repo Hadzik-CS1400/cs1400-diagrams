@@ -176,6 +176,12 @@
   .vscbody { color:#cccccc; font-size:1.12rem; line-height:1.45;
              padding:.85rem 1rem; flex:1; }
   .vscbody b { color:#4daafc; font-weight:600; }
+  /* Optional footnote: the GUI shortcut that makes a step VANISH. Dimmer
+     and ruled off, because it describes a workflow the reader may already
+     be in rather than something to go and do. */
+  .vscnote { border-top:1px solid #3a3a3a; color:#9d9d9d; font-size:.97rem;
+             line-height:1.4; padding:.65rem 1rem .8rem; }
+  .vscnote b { color:#d7a84b; font-weight:600; }
   .termbody.aside { color:#9399b2; font-style:italic; }
   .say p { margin:0; font-size:1.22rem; }
   .say .gotcha { margin-top:.6rem; font-size:1.12rem; color:var(--warm); }
@@ -225,6 +231,7 @@
     <div class="vsc">
       <div class="vscbar">VS CODE</div>
       <div class="vscbody" id="vscode"></div>
+      <div class="vscnote" id="vscnote"></div>
     </div>
   </div>
 
@@ -290,6 +297,14 @@ var STEPS = [
     vscode: "Source Control &rsaquo; hover the file under <b>Changes</b> " +
             "&rsaquo; click the <b>+</b>. It moves up to <b>Staged " +
             "Changes</b>.",
+    vsnote: "<b>You may never see this step.</b> If you once clicked " +
+            "<b>Always</b> on the “no staged changes” prompt, " +
+            "VS Code turned on <i>smart commit</i>: it now stages " +
+            "everything for you when you hit Commit, and stops asking. " +
+            "The add still happens — you just stopped seeing it. " +
+            "Note it stages <i>every</i> changed file, not only the one " +
+            "you meant. Turn it off in <b>Ctrl+,</b> › search " +
+            "<i>smart commit</i>.",
     says: "Add marks the file to go in the next commit. Still nothing is " +
           "recorded, and GitHub still has no idea.",
     gotcha: "Add stages the file AS IT IS NOW. Keep typing after you " +
@@ -410,6 +425,11 @@ function draw() {
   // innerHTML, not textContent: these carry <b> for the UI labels a student
   // is hunting for on screen. The strings are ours, not input.
   document.getElementById("vscode").innerHTML = s.vscode;
+  // Optional -- most steps have no footnote, and an empty one would leave a
+  // stray rule across the bottom of the panel.
+  var note = document.getElementById("vscnote");
+  note.innerHTML = s.vsnote || "";
+  note.style.display = s.vsnote ? "" : "none";
   document.getElementById("says").textContent = s.says;
   document.getElementById("gotcha").textContent = s.gotcha;
   document.getElementById("count").textContent =
